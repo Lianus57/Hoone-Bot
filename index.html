@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111f"><title>HOONE AI · Racing Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111f32;--line:#243b57;--blue:#43a5ff;--muted:#91a7c0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#19375b,var(--bg) 60%);color:#edf6ff;font:15px system-ui,-apple-system,sans-serif}
+main{max-width:1000px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(26px,5vw,40px);margin:0;letter-spacing:.08em}h1 span{color:var(--blue)}.sub{color:var(--muted);margin:6px 0 18px}
+.pill{border:1px solid #28547b;color:#8dccff;border-radius:99px;padding:7px 12px;font-size:12px}
+.panel{background:linear-gradient(145deg,#14263c,#0d1929);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 40px #0005}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:#152b29;touch-action:pan-y}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}.stat{background:#0b1726;border:1px solid #20354d;border-radius:12px;padding:10px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:20px;font-variant-numeric:tabular-nums}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:1px solid #315779;background:#173451;color:white;border-radius:12px;padding:12px 16px;font-weight:650;font-size:14px}button.primary{background:linear-gradient(100deg,#1679c9,#36a5ff);border:0;color:#041525}button:active{transform:scale(.98)}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 2px 0}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.bottom h2{font-size:15px;margin:2px 0 8px}.bottom p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+@media(max-width:600px){main{padding:16px 11px}.stats{grid-template-columns:repeat(2,1fr)}.bottom{grid-template-columns:1fr}.controls button{flex:1}}
+</style></head>
+<body><main>
+<div class="top"><div><h1>HOONE <span>AI</span></h1><div class="sub">Autonomous Racing Lab · iPad Edition</div></div><div class="pill">LOCAL TEST SIMULATION</div></div>
+<section class="panel">
+<canvas id="track" width="960" height="540" aria-label="Eigene Rennstrecke mit autonom fahrendem Auto"></canvas>
+<div class="stats">
+<div class="stat"><small>GESCHWINDIGKEIT</small><strong id="speed">0 km/h</strong></div>
+<div class="stat"><small>RUNDE</small><strong id="lap">0</strong></div>
+<div class="stat"><small>LETZTE RUNDE</small><strong id="last">--:--.---</strong></div>
+<div class="stat"><small>KI-MODUS</small><strong id="mode">BEREIT</strong></div>
+</div>
+<div class="controls"><button class="primary" id="start">KI starten</button><button id="pause">Pause</button><button id="reset">Zurücksetzen</button></div>
+<p class="note">Dies ist eine eigenständige Mini-Rennsimulation. Die KI steuert ausschließlich das hier gezeichnete Testfahrzeug und greift nicht auf Hoone, Browser-Inhalte oder Ranglisten zu.</p>
+</section>
+<div class="bottom">
+<section class="panel"><h2>Autopilot</h2><p>Der Testfahrer folgt einer berechneten Ideallinie, passt sein Tempo an Kurven an und zählt abgeschlossene Runden.</p></section>
+<section class="panel"><h2>Trainingsziel</h2><p>Stabilere Runden und weniger Abweichung von der Ideallinie. Die Simulation ist eine erste Basis, keine Garantie für reale Bestzeiten.</p></section>
+</div></main>
+<script>
+(()=>{const c=document.getElementById('track'),x=c.getContext('2d');const $=id=>document.getElementById(id);
+const cx=480,cy=270,rx=330,ry=190,innerX=205,innerY=75;
+let angle=-Math.PI/2, speed=0, running=false, laps=0, lapStart=0,lastLap=0,prevAngle=angle,raf=0;
+const fmt=t=>{if(!t)return '--:--.---';let m=Math.floor(t/60000),s=Math.floor(t%60000/1000),ms=Math.floor(t%1000);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+String(ms).padStart(3,'0')};
+function draw(){x.clearRect(0,0,960,540);x.fillStyle='#19372f';x.fillRect(0,0,960,540);
+x.fillStyle='#244b3b';for(let i=0;i<90;i++){let px=(i*137)%960,py=(i*83)%540;x.beginPath();x.arc(px,py,2+(i%3),0,Math.PI*2);x.fill()}
+x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.ellipse(cx,cy,innerX,innerY,0,0,Math.PI*2,true);x.fillStyle='#303943';x.fill('evenodd');
+x.lineWidth=5;x.strokeStyle='#e7e8d9';x.setLineDash([18,16]);x.beginPath();x.ellipse(cx,cy,(rx+innerX)/2,(ry+innerY)/2,0,0,Math.PI*2);x.stroke();x.setLineDash([]);
+x.lineWidth=7;x.strokeStyle='#e9edf0';x.beginPath();x.moveTo(cx,cy-ry);x.lineTo(cx,cy-ry+65);x.stroke();
+const px=cx+Math.cos(angle)*((rx+innerX)/2),py=cy+Math.sin(angle)*((ry+innerY)/2);
+x.save();x.translate(px,py);x.rotate(angle+Math.PI/2);x.fillStyle='#41adff';x.shadowColor='#45b5ff';x.shadowBlur=15;x.beginPath();x.roundRect(-13,-23,26,46,7);x.fill();x.shadowBlur=0;x.fillStyle='#d9f2ff';x.fillRect(-8,-14,16,10);x.fillStyle='#13243a';x.fillRect(-17,-15,5,12);x.fillRect(12,-15,5,12);x.fillRect(-17,8,5,12);x.fillRect(12,8,5,12);x.restore();
+}
+function tick(){if(!running)return;const now=performance.now();const curve=Math.abs(Math.cos(angle));const target=curve>.82?125:curve>.5?165:205;speed+=(target-speed)*.018;angle+=speed/36000; if(angle>Math.PI*1.5&&prevAngle<=Math.PI*1.5){laps++;lastLap=now-lapStart;lapStart=now;$('lap').textContent=laps;$('last').textContent=fmt(lastLap)}prevAngle=angle;draw();$('speed').textContent=Math.round(speed)+' km/h';$('mode').textContent='AUTOPILOT';raf=requestAnimationFrame(tick)}
+$('start').onclick=()=>{if(running)return;running=true;if(!lapStart)lapStart=performance.now();$('mode').textContent='AUTOPILOT';raf=requestAnimationFrame(tick)};
+$('pause').onclick=()=>{running=false;cancelAnimationFrame(raf);$('mode').textContent='PAUSE'};
+$('reset').onclick=()=>{running=false;cancelAnimationFrame(raf);angle=-Math.PI/2;prevAngle=angle;speed=0;laps=0;lastLap=0;lapStart=0;$('lap').textContent='0';$('last').textContent='--:--.---';$('speed').textContent='0 km/h';$('mode').textContent='BEREIT';draw()};
+draw();
+})();
+</script></body></html>
