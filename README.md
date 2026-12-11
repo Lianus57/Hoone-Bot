@@ -1,16 +1,21 @@
 # HOONE AI — iPad Racing Lab
 
-Eine eigenständige Browser-Rennsimulation mit einem einfachen autonomen Testfahrer.
+Eigenständiges Browser-Projekt mit einem autonomen Testfahrer für eine lokale Rennsimulation.
 
-## Start
+## Start auf dem iPad
+1. Öffne das Repository: https://github.com/Lianus57/Hoone-Bot
+2. Öffne `index.html`.
+3. Tippe auf **Raw** oder lade die Datei herunter und öffne sie in Safari. Alternativ kannst du GitHub Pages in den Repository-Einstellungen aktivieren.
 
-Öffne `index.html` in einem Browser oder veröffentliche das Repository mit GitHub Pages.
+## Funktionen
+- Autopilot mit automatischer Streckenverfolgung
+- Drei Teststrecken: Speed Oval, Technical Circuit und Sprint Loop
+- Drei KI-Level: Lernmodus, Ausgewogen und Experte
+- Automatische Kurven-Erkennung und angepasste Zielgeschwindigkeit
+- Runden-Zähler, aktuelle/letzte Rundenzeit und Bestzeit
+- Telemetrie für Kurvenlast und Stabilität
+- Fahrten-Protokoll sowie Pause und Neustart
+- Keine Installation und keine externen Bibliotheken nötig
 
-## Enthalten
-- Autopilot für die integrierte Teststrecke
-- Kurvenabhängige Geschwindigkeitsregelung
-- Runden-Zähler und Rundenzeit-Anzeige
-- iPad-/Safari-freundliche Oberfläche
-
-## Hinweis
-Diese Demo steuert ausschließlich das eigene Testfahrzeug in der Simulation. Sie liest Hoone nicht aus, automatisiert keine Eingaben auf Hoone und verändert keine Ranglisten.
+## Grenzen
+Dies ist ein eigenständiges Trainingsprogramm. Es verbindet sich nicht mit Hoone, liest keine fremden Browserdaten, steuert keine Hoone-Spielrunde und verändert keine Online-Ranglisten. Es kann deshalb keine Hoone-Platzierung garantieren oder beeinflussen.
